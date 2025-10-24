@@ -1,0 +1,35 @@
+import java.io.*;
+import java.net.*;
+import com.google.gson.*;
+import java.util.*;
+
+public class SimpleWeather {
+    public static void main(String[] args) throws Exception {
+        String city = "London"; // Change city here
+        String apiKey = "YOUR_API_KEY_HERE"; // Replace with your OpenWeatherMap API key
+
+        String urlString = "https://api.openweathermap.org/data/2.5/weather?q=" 
+                + URLEncoder.encode(city, "UTF-8") 
+                + "&units=metric&appid=" + apiKey;
+
+        URL url = new URL(urlString);
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setRequestMethod("GET");
+
+        BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+        StringBuilder sb = new StringBuilder();
+        String line;
+        while ((line = br.readLine()) != null) sb.append(line);
+        br.close();
+
+        JsonObject json = JsonParser.parseString(sb.toString()).getAsJsonObject();
+        double temp = json.getAsJsonObject("main").get("temp").getAsDouble();
+        int humidity = json.getAsJsonObject("main").get("humidity").getAsInt();
+        String desc = json.getAsJsonArray("weather").get(0).getAsJsonObject().get("description").getAsString();
+
+        System.out.println("City: " + city);
+        System.out.println("Temperature: " + temp + " °C");
+        System.out.println("Humidity: " + humidity + "%");
+        System.out.println("Condition: " + desc);
+    }
+}
